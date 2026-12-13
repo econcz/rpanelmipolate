@@ -1,6 +1,6 @@
 Package: rpanelmipolate
 Title: Interpolate and Extrapolate Missing Values in Time Series and Multidimensional Panels
-Version: 2.0.3
+Version: 2.0.2
 Authors@R: c(
         person("Ilya", "Bolotov", email = "ilya.bolotov@vse.cz",
                         role = c("aut", "cre"),
@@ -14,7 +14,7 @@ Description: Fills the missing values of selected variables along the time
     optional linear extrapolation. Observed values are never changed. Reports
     the number of missing and filled values per variable and panel and the
     statistics of the original and the completed series, as the Stata
-    command 'xtmipolateu'. The R version of 'xtmipolateu' 2.0.0, shared with
+    command 'xtmipolateu'. The R version of 'xtmipolateu' 2.0.2, shared with
     the 'Python' package 'pypanelmipolate' and the 'Julia' package
     'PanelMipolate.jl'.
 Language: en-US

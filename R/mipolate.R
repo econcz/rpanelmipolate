@@ -2,8 +2,8 @@
 # (1.2.0), which is the core of Stata's xtmipolateu: a missing value of y is
 # computed from the nonmissing values of y in the same group, ordered by x.
 # Rows with the same x share one value of y, the mean of its nonmissing
-# values. The results agree with mipolate row for row, except where
-# mipolate fails or borrows values from another group (see README.md).
+# values. See README.md for differences from the Stata command and for
+# numerical limitations when extrapolating on absolute clock scales.
 
 .pm_methods <- c("linear", "cubic", "spline", "pchip", "idw", "forward",
                  "backward", "nearest", "groupwise")
@@ -243,6 +243,8 @@
 #'
 #' @return A numeric vector: the nonmissing values of \code{y} (the mean of
 #'   \code{y} for rows with the same \code{x}) and the interpolated values.
+#'   To keep each observed value at a repeated time, use
+#'   \code{\link{panelmipolate}()} instead.
 #'
 #' @examples
 #' mipolate(c(1, 4, NA, 2, 7, NA, NA), 1:7, method = "spline",

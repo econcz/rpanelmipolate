@@ -40,8 +40,7 @@ test_that("mipolate() agrees with Stata's mipolate for every method", {
     z <- mipolate(d$y, d$x, by = d$g, method = method,
                   epolate = "epolate" %in% w, power = power, ties = ties)
     s <- o[[paste0("z", k)]]
-    keep <- if (method == "nearest") d$g != 41 else TRUE  # Stata fills an
-    expect_close(z[keep], s[keep])                        # empty group
+    expect_close(z, s)
   }
   expect_close(mipolate(d$w, d$x, by = d$g, method = "groupwise"), o$z18)
 })

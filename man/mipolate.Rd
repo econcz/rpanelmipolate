@@ -43,6 +43,8 @@ or \code{"max"} (default: the mean of the two nearest values).}
 \value{
 A numeric vector: the nonmissing values of \code{y} (the mean of
 \code{y} for rows with the same \code{x}) and the interpolated values.
+To keep each observed value at a repeated time, use
+\code{\link{panelmipolate}()} instead.
 }
 \description{
 Fills the missing values of \code{y} from its nonmissing values in the

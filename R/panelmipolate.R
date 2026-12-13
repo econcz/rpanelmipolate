@@ -5,7 +5,7 @@
 #' a data frame, separately within every combination of the preceding
 #' dimensions (the panels), with the methods of Nicholas J. Cox's Stata
 #' command \code{mipolate}. Observed values are never changed. The function
-#' is the R version of Stata's \code{xtmipolateu} (2.0.0) and corresponds to
+#' is the R version of Stata's \code{xtmipolateu} (2.0.2) and corresponds to
 #' the Python package \pkg{pypanelmipolate} and the Julia package
 #' \pkg{PanelMipolate.jl}.
 #'
@@ -34,10 +34,13 @@
 #' With \code{epolate = TRUE}, linear, cubic and spline results are
 #' extrapolated linearly from the first and the last two completed values.
 #'
-#' The panels are ordered by the sorted values of the panel variables (as
-#' Stata's \code{egen group()}); rows with a missing panel value form panels
-#' of their own. Rows with a missing time or outside \code{rows} are neither
-#' used nor changed.
+#' Panels are sorted by the panel variables. Factors follow their levels;
+#' text follows UTF-8 byte order. A missing ID forms a panel of its own
+#' and sorts last. An empty string sorts first. Rows with a missing time
+#' or outside \code{rows} are neither used nor changed.
+#'
+#' On a fine time grid, extrapolating a spline on a large absolute clock
+#' scale can lose precision. Use numeric offsets from a nearby origin.
 #'
 #' @param data data frame
 #'   The data; a completed copy is returned.
@@ -108,6 +111,16 @@
 #' code of the corresponding Stata error in \code{code}.
 #'
 #' @examples
+#' # A clock-time midpoint across the spring daylight-saving change
+#' t <- as.POSIXct(paste("2020-03-29", c("00:30", "03:30", "06:30")),
+#'                 tz = "Europe/Prague")
+#' a <- data.frame(t = t, y = c(10, NA, 30))
+#' local_time <- panelmipolate(a, "y", "t", method = "nearest")
+#' attr(a$t, "tzone") <- "UTC"
+#' elapsed <- panelmipolate(a, "y", "t", method = "nearest")
+#' stopifnot(local_time$data$y[2] == 20, elapsed$data$y[2] == 10)
+#'
+#' # Daily observations for several people
 #' d <- read.csv(system.file("extdata", "xtline1.csv",
 #'                           package = "rpanelmipolate"))
 #' d$day <- as.Date(d$day)

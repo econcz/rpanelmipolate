@@ -187,9 +187,11 @@ panelmipolate <- function(data, vars, dimensions, method = "linear",
   if (!any(use)) .pm_error("no observations", 2000)
   n   <- nrow(data)
   if (length(ids)) {
-    o   <- do.call(order, c(unname(as.list(data[ids])),
-                            list(na.last = TRUE, method = "radix")))
-    key <- do.call(paste, c(lapply(data[ids], function(v)
+    iv  <- lapply(data[ids], function(v)       # text in UTF-8: radix sort
+                  if (is.character(v)) enc2utf8(v) else v)
+    o   <- do.call(order, c(unname(iv), list(na.last = TRUE,
+                                             method  = "radix")))
+    key <- do.call(paste, c(lapply(iv, function(v)
                                    paste0(is.na(v), "\r", v)), sep = "\n"))
     g   <- match(key, unique(key[o]))
   } else {

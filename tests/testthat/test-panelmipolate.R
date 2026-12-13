@@ -130,3 +130,28 @@ test_that("errors carry Stata's codes", {
   expect_length(w, 2L)                     # y differs within panels too
   expect_true(all(r$summary$rc == 498))
 })
+
+test_that("text IDs read in the native encoding are accepted", {
+  f <- tempfile(fileext = ".csv")
+  writeLines(c("q,t,y", "Čáslav,1,1", "Čáslav,2,",
+               "Čáslav,3,3", "Brno,1,2", "Brno,2,", "Brno,3,6"),
+             f, useBytes = TRUE)
+  d <- read.csv(f)
+  unlink(f)
+  r <- panelmipolate(d, "y", c("q", "t"))
+  expect_equal(r$data$y, c(1, 2, 3, 2, 4, 6))
+  expect_equal(r$missing$q, c("Brno", "Čáslav"))
+  d$q <- enc2utf8(d$q)
+  expect_equal(panelmipolate(d, "y", c("q", "t"))$data$y, c(1, 2, 3, 2, 4, 6))
+})
+
+test_that("composite panels with missing IDs follow Stata's order", {
+  d <- data.frame(p = rep(c(1, NA, 0), each = 3),
+                  q = rep(c("B", "A", "A"), each = 3), t = rep(1:3, 3),
+                  y = c(10, NA, 30, 40, NA, NA, 1, 2, 3))
+  for (o in list(seq_len(9), c(7:9, 1:3, 4:6), c(5, 9, 1, 3, 8, 2, 6, 4, 7))) {
+    r <- panelmipolate(d[o, ], "y", c("p", "q", "t"))
+    expect_equal(r$missing$y, c(0, 1, 2))
+    expect_equal(r$filled$y, c(0, 1, 0))
+  }
+})

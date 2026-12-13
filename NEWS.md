@@ -1,3 +1,11 @@
+# rpanelmipolate 2.0.1
+
+## Fixed
+* `panelmipolate()`: text IDs read in the native encoding (e.g. from
+  `read.csv()` with non-ASCII names such as `Čáslav`) no longer stop with
+  "Character encoding must be UTF-8, Latin-1 or bytes"; they are sorted in
+  UTF-8 byte order, as by Stata.
+
 # rpanelmipolate 2.0.0
 
 The first release: the R version of Stata's `xtmipolateu` 2.0.0 and of

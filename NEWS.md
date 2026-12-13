@@ -1,3 +1,11 @@
+# rpanelmipolate 2.0.3
+
+## Fixed
+* `panelmipolate()`: date-times now use clock readings in the variable's
+  time zone, as in Stata's `clock()`. Across a daylight-saving change,
+  this can change the filled values. To use elapsed time as before, set
+  the time zone of the `POSIXct` variable to UTC first.
+
 # rpanelmipolate 2.0.2
 
 ## Fixed

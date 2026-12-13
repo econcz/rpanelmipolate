@@ -46,8 +46,11 @@
 #'   The numeric variables to complete.
 #'
 #' @param dimensions character vector
-#'   The panel variables followed by the time variable (numeric or a date);
-#'   with one name, the data form a single series.
+#'   The panel variables followed by the time variable (numeric, \code{Date},
+#'   \code{POSIXt} or \code{difftime}); with one name, the data form a single
+#'   series. Date-times use local clock readings in the variable's time zone
+#'   (the system time zone if unspecified). Repeated clock readings count as
+#'   one time. For elapsed time, set the time zone to UTC first.
 #'
 #' @param method character scalar, default = \code{"linear"}
 #'   \code{"linear"}, \code{"cubic"}, \code{"spline"}, \code{"pchip"},
@@ -181,10 +184,16 @@ panelmipolate <- function(data, vars, dimensions, method = "linear",
         .pm_error(paste("variable", taken[1L], "already defined"), 110)
     }
   }
-  x   <- as.numeric(data[[t]])
-  if (inherits(data[[t]], "POSIXt"))          # ms since 1960, as %tc
-    x <- round(x * 1000) + 315619200000
-  if (inherits(data[[t]], "Date")) x <- x + 3653 # days since 1960, as %td
+  if (inherits(data[[t]], "POSIXt")) {
+    # Stata's %tc counts local clock milliseconds since 1 January 1960.
+    lt  <- as.POSIXlt(data[[t]])
+    day <- as.numeric(as.Date(lt)) + 3653
+    x   <- day * 86400000 + (lt$hour * 60 + lt$min) * 60000 +
+           round(lt$sec * 1000)
+  } else {
+    x <- as.numeric(data[[t]])
+    if (inherits(data[[t]], "Date")) x <- x + 3653 # days since 1960, as %td
+  }
   use <- rows & !is.na(x)
   if (!any(use)) .pm_error("no observations", 2000)
   n   <- nrow(data)

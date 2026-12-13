@@ -162,3 +162,30 @@ test_that("date-times are measured in milliseconds, as Stata's %tc", {
   expect_equal(panelmipolate(d, "y", "t", method = "nearest")$data$y,
                c(10, 20, 30))
 })
+
+test_that("date-times follow the clock across daylight-saving changes", {
+  for (day in c("2020-03-29", "2020-10-25")) {
+    stamp <- c(paste(day, c("00:30", "03:30", "06:30")), NA)
+    t <- as.POSIXct(stamp, format = "%Y-%m-%d %H:%M", tz = "Europe/Prague")
+    d <- data.frame(t = t, y = c(10, NA, 30, 99))
+    for (m in c("nearest", "linear")) {
+      r <- panelmipolate(d, "y", "t", method = m, flag = "f_")
+      expect_equal(r$data$y, c(10, 20, 30, 99))
+      expect_equal(r$data$f_y, c(0, 1, 0, NA))
+      expect_identical(r$data$t, t)
+    }
+    attr(d$t, "tzone") <- "UTC"
+    expected <- if (day == "2020-03-29") 10 else 30
+    expect_equal(panelmipolate(d, "y", "t", method = "nearest")$data$y[2],
+                 expected)
+  }
+})
+
+test_that("the repeated hour has duplicate clock times, down to milliseconds", {
+  t <- as.POSIXct("2020-10-25 00:30:00", tz = "UTC") +
+       c(0, 3600, 3600.001, 3600.002, NA)
+  attr(t, "tzone") <- "Europe/Prague"
+  d <- data.frame(t = t, y = c(10, 30, NA, 40, NA))
+  r <- panelmipolate(d, "y", "t", method = "nearest")
+  expect_equal(r$data$y, c(10, 30, 30, 40, NA))
+})

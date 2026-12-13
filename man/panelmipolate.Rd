@@ -27,8 +27,11 @@ The data; a completed copy is returned.}
 The numeric variables to complete.}
 
 \item{dimensions}{character vector
-The panel variables followed by the time variable (numeric or a date);
-with one name, the data form a single series.}
+The panel variables followed by the time variable (numeric, \code{Date},
+\code{POSIXt} or \code{difftime}); with one name, the data form a single
+series. Date-times use local clock readings in the variable's time zone
+(the system time zone if unspecified). Repeated clock readings count as
+one time. For elapsed time, set the time zone to UTC first.}
 
 \item{method}{character scalar, default = \code{"linear"}
 \code{"linear"}, \code{"cubic"}, \code{"spline"}, \code{"pchip"},

@@ -2,7 +2,7 @@
 
 **rpanelmipolate** fills the missing values of selected variables along the time dimension within every panel of a data set, with the methods of Nicholas J. Cox's Stata command `mipolate` 1.2.0: **linear**, **cubic**, natural cubic **spline**, shape-preserving piecewise cubic Hermite (**pchip**), inverse distance weighting (**idw**), **forward**, **backward**, **nearest** and **groupwise**, with optional linear **extrapolation** of linear, cubic and spline results. The methods are implemented in base R and give the results of Stata to machine precision. Observed values are never changed. The completed series replace the variables or are stored in new variables with a prefix; optional 0/1 variables mark the filled values. The result reports how many values were missing and filled — in total and per panel — and the statistics of the original and the completed series per panel.
 
-Version 2.0.1 corresponds to Stata's [`xtmipolateu`](https://github.com/econcz/stata-xtmipolateu) 2.0.0, to the Python package [pypanelmipolate](https://github.com/econcz/pypanelmipolate) 2.0.1 and to the Julia package [PanelMipolate.jl](https://github.com/econcz/PanelMipolate.jl) 2.0.0; it complements [rpanelauto](https://github.com/econcz/rpanelauto) (Stata: [`xtarimau`](https://github.com/econcz/stata-xtarimau) and [`xtetsu`](https://github.com/econcz/stata-xtetsu)) and [rpanelrev](https://github.com/econcz/rpanelrev) (Stata: [`xtrevu`](https://github.com/econcz/stata-xtrevu)). Changes between versions are listed in [NEWS.md](https://github.com/econcz/rpanelmipolate/blob/main/NEWS.md).
+Version 2.0.2 corresponds to Stata's [`xtmipolateu`](https://github.com/econcz/stata-xtmipolateu) 2.0.0, to the Python package [pypanelmipolate](https://github.com/econcz/pypanelmipolate) 2.0.2 and to the Julia package [PanelMipolate.jl](https://github.com/econcz/PanelMipolate.jl) 2.0.1; it complements [rpanelauto](https://github.com/econcz/rpanelauto) (Stata: [`xtarimau`](https://github.com/econcz/stata-xtarimau) and [`xtetsu`](https://github.com/econcz/stata-xtetsu)) and [rpanelrev](https://github.com/econcz/rpanelrev) (Stata: [`xtrevu`](https://github.com/econcz/stata-xtrevu)). Changes between versions are listed in [NEWS.md](https://github.com/econcz/rpanelmipolate/blob/main/NEWS.md).
 
 ## Contents
 
@@ -27,6 +27,7 @@ Version 2.0.1 corresponds to Stata's [`xtmipolateu`](https://github.com/econcz/s
 - [Warnings and Troubleshooting](#warnings-and-troubleshooting)
 - [Correspondence with Python, Julia and Stata](#correspondence-with-python-julia-and-stata)
 - [Limitations](#limitations)
+- [What's New in 2.0.2](#whats-new-in-202)
 - [What's New in 2.0.1](#whats-new-in-201)
 - [Citing](#citing) · [Acknowledgments](#acknowledgments) · [Bibliography](#bibliography) · [License](#license)
 
@@ -100,7 +101,7 @@ With `epolate = TRUE`, linear, cubic and spline results are extrapolated linearl
 
 ### Panels and Rows
 
-The `dimensions` name the panel variables followed by the time variable; with one name, the data form a single series. The time variable may be numeric, a `Date` or a date-time (`POSIXct`, measured in days). The panels are ordered as Stata's `egen group()` orders them, i.e. by the sorted values of the panel variables, and rows with a missing panel value form panels of their own. Rows with a missing time are neither used nor changed, nor are rows outside `rows`.
+The `dimensions` name the panel variables followed by the time variable; with one name, the data form a single series. The time variable may be numeric, a `Date` or a date-time (`POSIXct`, measured in milliseconds since 1 January 1960, as Stata's `%tc`). The panels are ordered as Stata's `egen group()` orders them, i.e. by the sorted values of the panel variables, and rows with a missing panel value form panels of their own. Rows with a missing time are neither used nor changed, nor are rows outside `rows`.
 
 ### The Results
 
@@ -117,7 +118,7 @@ d <- read.csv(system.file("extdata", "xtline1.csv", package = "rpanelmipolate"))
 d$day <- as.Date(d$day)
 ```
 
-and the output shown was produced by running it with rpanelmipolate 2.0.1.
+and the output shown was produced by running it with rpanelmipolate 2.0.2.
 
 ### 1. A Panel with Gaps
 
@@ -420,7 +421,7 @@ panelmipolate(data, vars, dimensions, method = "linear", epolate = FALSE,
 
 - `data`: a data frame; it is not changed, a completed copy is returned.
 - `vars`: character vector, the numeric variables to complete.
-- `dimensions`: character vector, the panel variables followed by the time variable (numeric, `Date` or `POSIXct`; date-times are measured in days). One name: a single series.
+- `dimensions`: character vector, the panel variables followed by the time variable (numeric, `Date` or `POSIXct`; date-times are measured in milliseconds, as Stata's `%tc`). One name: a single series.
 - `method`: `"linear"` (default), `"cubic"`, `"spline"`, `"pchip"`, `"idw"`, `"forward"`, `"backward"`, `"nearest"` or `"groupwise"` (case-insensitive).
 - `epolate`: logical, extrapolate linear, cubic and spline results linearly (ignored by the other methods, as in Stata).
 - `power`: the power of `"idw"` (default 2; Stata's `idw2(#)`); must be nonnegative.
@@ -501,6 +502,10 @@ The results agree with Stata to machine precision: the tests compare every metho
 - Report documents (Stata's `put()`) and graphs are not produced; the statistics are returned as a data frame.
 - `data.table`, `tibble` and other data frames are returned as plain data frames.
 
+## What's New in 2.0.2
+
+- Date-times (`POSIXct`) are measured in whole milliseconds since 1 January 1960, as Stata's `%tc`, so that equal distances stay equal; before, they were fractional days, and a tie of `method = "nearest"` (e.g. hourly 10, `NA`, 30) could take one neighbor instead of the mean of both.
+
 ## What's New in 2.0.1
 
 - Text IDs read in the native encoding (e.g. `Čáslav` from `read.csv()`) no longer stop `panelmipolate()` with "Character encoding must be UTF-8, Latin-1 or bytes".
@@ -516,13 +521,13 @@ See [NEWS.md](https://github.com/econcz/rpanelmipolate/blob/main/NEWS.md).
 
 ## Citing
 
-Bolotov, I. (2026). *rpanelmipolate: Interpolate and Extrapolate Missing Values in Time Series and Multidimensional Panels*. R package version 2.0.1. <https://github.com/econcz/rpanelmipolate>
+Bolotov, I. (2026). *rpanelmipolate: Interpolate and Extrapolate Missing Values in Time Series and Multidimensional Panels*. R package version 2.0.2. <https://github.com/econcz/rpanelmipolate>
 
 ```bibtex
 @software{rpanelmipolate,
   author  = {Bolotov, Ilya},
   title   = {rpanelmipolate: Interpolate and Extrapolate Missing Values in Time Series and Multidimensional Panels},
-  version = {2.0.1},
+  version = {2.0.2},
   year    = {2026},
   url     = {https://github.com/econcz/rpanelmipolate}
 }

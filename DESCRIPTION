@@ -1,6 +1,6 @@
 Package: rpanelmipolate
 Title: Interpolate and Extrapolate Missing Values in Time Series and Multidimensional Panels
-Version: 2.0.1
+Version: 2.0.2
 Authors@R: c(
         person("Ilya", "Bolotov", email = "ilya.bolotov@vse.cz",
                         role = c("aut", "cre"),

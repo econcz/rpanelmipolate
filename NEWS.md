@@ -1,3 +1,12 @@
+# rpanelmipolate 2.0.2
+
+## Fixed
+* `panelmipolate()`: date-times (`POSIXct`) are measured in whole
+  milliseconds since 1 January 1960, as Stata's `%tc`, so that equal distances
+  stay equal; before, they were fractional days, and a tie of
+  `method = "nearest"` (e.g. hourly 10, `NA`, 30) could take one neighbor
+  instead of the mean of both.
+
 # rpanelmipolate 2.0.1
 
 ## Fixed

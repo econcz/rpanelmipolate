@@ -155,3 +155,10 @@ test_that("composite panels with missing IDs follow Stata's order", {
     expect_equal(r$filled$y, c(0, 1, 0))
   }
 })
+
+test_that("date-times are measured in milliseconds, as Stata's %tc", {
+  t <- as.POSIXct("2026-01-01", tz = "UTC") + c(0, 3600, 7200)
+  d <- data.frame(t = t, y = c(10, NA, 30))
+  expect_equal(panelmipolate(d, "y", "t", method = "nearest")$data$y,
+               c(10, 20, 30))
+})

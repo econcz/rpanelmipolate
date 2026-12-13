@@ -182,7 +182,9 @@ panelmipolate <- function(data, vars, dimensions, method = "linear",
     }
   }
   x   <- as.numeric(data[[t]])
-  if (inherits(data[[t]], "POSIXt")) x <- x / 86400     # days
+  if (inherits(data[[t]], "POSIXt"))          # ms since 1960, as %tc
+    x <- round(x * 1000) + 315619200000
+  if (inherits(data[[t]], "Date")) x <- x + 3653 # days since 1960, as %td
   use <- rows & !is.na(x)
   if (!any(use)) .pm_error("no observations", 2000)
   n   <- nrow(data)
